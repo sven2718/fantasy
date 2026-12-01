@@ -1031,7 +1031,10 @@ func toPrompt(prompt fantasy.Prompt, sendReasoningData bool) ([]anthropic.TextBl
 							toolResultBlock.Content = []anthropic.ToolResultBlockParamContentUnion{
 								{
 									OfText: &anthropic.TextBlockParam{
-										Text: content.Text,
+										// Anthropic accepts empty text, but some compatible endpoints
+										// (including Moonshot) reject it. Preserve successful,
+										// silent tool results without losing the tool_use pairing.
+										Text: cmp.Or(content.Text, "no output"),
 									},
 								},
 							}

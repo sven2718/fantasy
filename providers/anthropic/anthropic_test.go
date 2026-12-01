@@ -497,6 +497,32 @@ func TestToPrompt_DropsEmptyMessages(t *testing.T) {
 		require.Empty(t, warnings)
 	})
 
+	t.Run("should represent empty tool output for compatible endpoints", func(t *testing.T) {
+		t.Parallel()
+
+		prompt := fantasy.Prompt{
+			{
+				Role: fantasy.MessageRoleTool,
+				Content: []fantasy.MessagePart{
+					fantasy.ToolResultPart{
+						ToolCallID: "call_123",
+						Output:     fantasy.ToolResultOutputContentText{Text: ""},
+					},
+				},
+			},
+		}
+
+		systemBlocks, messages, warnings := toPrompt(prompt, true)
+
+		require.Empty(t, systemBlocks)
+		require.Len(t, messages, 1)
+		require.Empty(t, warnings)
+		result := messages[0].Content[0].OfToolResult
+		require.NotNil(t, result)
+		require.Len(t, result.Content, 1)
+		require.Equal(t, "no output", result.Content[0].OfText.Text)
+	})
+
 	t.Run("should keep user messages with tool error results", func(t *testing.T) {
 		t.Parallel()
 
